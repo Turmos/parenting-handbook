@@ -439,20 +439,36 @@ body { background-image:none; }
 .story-reading .story-book-credit { margin-bottom:22px; }
 .story-reading .story-body { max-width:40em; }
 .story-list .story-time { flex:none; color:var(--accent); white-space:nowrap; font-size:13px; }
-.story-neighbors { justify-content:space-between; margin-top:28px; padding-top:16px; border-top:1px solid var(--line); }
+.story-ending-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:8px; margin:24px 0 16px; padding-top:16px; border-top:1px solid var(--line); }
+.story-neighbors { display:flex; align-items:center; justify-content:flex-end; gap:4px; min-width:0; }
+.story-page-control { display:inline-flex; align-items:center; justify-content:center; gap:3px; min-height:44px; min-width:40px; padding:6px; color:var(--accent); font:500 13px/1.4 var(--sans); border-radius:10px; }
+.story-page-control svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .story-done-control {
-  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px;
-  padding:7px 12px 7px 9px; border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);
-  border-radius:24px; background:color-mix(in srgb,var(--card) 45%,transparent); color:var(--accent);
+  display:inline-flex; flex:none; align-items:center; justify-content:center; gap:6px; min-height:44px;
+  padding:8px 11px; border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);
+  border-radius:12px; background:color-mix(in srgb,var(--card) 45%,transparent); color:var(--accent);
   font:550 13px/1.3 var(--sans); white-space:nowrap;
   box-shadow:inset 0 1px 0 var(--glass-edge); transition:background-color .18s,border-color .18s;
 }
-.story-done-icon { display:grid; place-items:center; width:22px; height:22px; border:1px solid color-mix(in srgb,var(--accent) 42%,transparent); border-radius:50%; }
-.story-done-icon svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; opacity:.5; }
-.story-done-hint { margin-left:3px; padding-left:8px; border-left:1px solid color-mix(in srgb,var(--accent) 16%,transparent); color:var(--ink2); font-size:11px; font-weight:400; }
+.story-done-check { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; opacity:.4; }
 .story-done-control[aria-pressed=true] { background:color-mix(in srgb,var(--accent-soft) 68%,transparent); border-color:color-mix(in srgb,var(--accent) 26%,transparent); }
-.story-done-control[aria-pressed=true] .story-done-icon { background:var(--accent); border-color:var(--accent); color:var(--paper); }
 .story-done-control[aria-pressed=true] svg { opacity:1; }
+.story-filter-field { min-width:0; color:var(--ink2); font-size:13px; }
+.story-picker { position:relative; margin-top:5px; min-width:0; }
+.story-picker>summary { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:44px; padding:8px 11px; list-style:none; cursor:pointer; color:var(--ink); font:16px/1.4 var(--sans); border:1px solid var(--line2); border-radius:12px; background:color-mix(in srgb,var(--card) 50%,transparent); }
+.story-picker>summary::-webkit-details-marker { display:none; }
+.story-picker-value { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.story-picker svg { flex:none; width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.story-picker[open] { z-index:20; }
+.story-picker[open]>summary { border-color:var(--accent); }
+.story-picker-menu { position:absolute; z-index:21; top:calc(100% + 7px); left:0; min-width:100%; width:max-content; max-width:calc(100vw - 100px); padding:6px; border:1px solid var(--line2); border-radius:15px; background:var(--card); color:var(--ink); box-shadow:0 10px 25px -12px var(--glass-shade); }
+.story-picker-menu button { display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; min-height:44px; padding:8px 10px; border-radius:9px; text-align:left; font:14px/1.5 var(--sans); }
+.story-picker-menu button svg { visibility:hidden; }
+.story-picker-menu button[aria-pressed=true] { color:var(--accent); background:var(--accent-soft); }
+.story-picker-menu button[aria-pressed=true] svg { visibility:visible; }
+.story-picker-menu button:hover,.story-page-control:hover { background:var(--accent-soft); }
+#bedtimeStoryDuration .story-picker-menu { left:auto; right:0; }
+@media(max-width:370px) { .story-page-control span { display:none; } }
 .story-list .story-done-badge { display:inline-flex; align-items:center; gap:3px; vertical-align:middle; margin:0 0 2px 8px; color:var(--accent); font-size:11px; font-weight:500; white-space:nowrap; }
 .story-done-badge svg { width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .story-status-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; max-width:1000px; margin:20px 0 12px; }
@@ -772,12 +788,29 @@ body.care-rail-on { padding-inline-start:calc(var(--care-rail-width) + env(safe-
 #hubReminderList small { display:block; color:var(--ink3); }
 .care-timeline #careTimeline>.care-check { padding-inline:4px; }
 .care-timeline .care-check .care-check { margin-inline-start:12px; }
-.care-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 9px; }
+.care-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); align-items:end; gap:12px; min-width:0; }
 .care-form .care-full { grid-column:1/-1; }
-.care-form label { min-width:0; color:var(--ink2); font-size:14px; }
+.care-form label { display:block; min-width:0; color:var(--ink2); font-size:14px; overflow-wrap:anywhere; }
 .care-form input:not([type=checkbox]),.care-form select,.care-form textarea {
-  display:block; width:100%; margin:4px 0 0; padding:6px 8px; min-height:44px; color:var(--ink);
+  display:block; width:100%; min-width:0; max-width:100%; box-sizing:border-box; margin:6px 0 0; padding:8px 10px; min-height:44px; color:var(--ink);
   background:var(--card); border:1px solid var(--line2); border-radius:8px; font:16px var(--sans);
+}
+.care-form input:is([type=date],[type=time],[type=datetime-local]) {
+  -webkit-appearance:none; appearance:none; min-inline-size:0; max-inline-size:100%; height:46px; text-align:left;
+}
+.care-form input:is([type=date],[type=time],[type=datetime-local])::-webkit-date-and-time-value { text-align:left; min-width:0; }
+.care-form input:is([type=date],[type=time],[type=datetime-local])::-webkit-datetime-edit { min-width:0; padding:0; }
+.care-form textarea { resize:vertical; }
+.care-form>.care-full { min-width:0; }
+.care-inline-editor { min-width:0; max-width:100%; }
+.care-form .care-actions { align-self:end; }
+.care-actions>.hub-control { max-width:100%; white-space:normal; line-height:1.4; padding-block:10px; }
+.story-filters input,.story-filters select { min-width:0; max-width:100%; }
+.care-records>li>div,.history-list li>div { min-width:0; }
+@media(max-width:600px) {
+  .care-form { grid-template-columns:minmax(0,1fr); }
+  .care-form>label { margin-bottom:0; }
+  #hubDates>[data-hub-records] { width:100%; white-space:normal; line-height:1.5; padding-block:10px; }
 }
 .care-form .care-tick,.care-tick,#hubReminderList label { display:flex; gap:8px; align-items:center; min-height:44px; margin:0; }
 .care-tick input,#hubReminderList input { width:18px;height:18px; flex:none; accent-color:var(--accent); }
@@ -1126,9 +1159,9 @@ body::before {
 :root .theme-options i { width:22px; height:22px; border:1px solid var(--line2); box-shadow:inset 0 1px 0 #ffffff70; }
 /* One full-width header sits above the navigation rail. */
 body { --handbook-top-height:calc(65px + env(safe-area-inset-top)); }
-:root body header.top {
+:root body header.top.top {
   z-index:60; border:0; border-bottom:1px solid color-mix(in srgb,var(--lens-edge) 65%,var(--line));
-  background:color-mix(in srgb,var(--card) 64%,transparent);
+  background:linear-gradient(110deg,var(--card),color-mix(in srgb,var(--card) 88%,var(--accent-soft)));
   box-shadow:0 4px 16px -12px var(--lens-shadow);
   -webkit-backdrop-filter:blur(24px) saturate(115%); backdrop-filter:blur(24px) saturate(115%);
 }
@@ -1176,7 +1209,7 @@ body { --handbook-top-height:calc(65px + env(safe-area-inset-top)); }
   :root body header.top #btnSearch { width:28px; }
 }
 @media(prefers-reduced-transparency:reduce) {
-  :root body header.top,:root body #careRail { background:var(--card); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  :root body header.top.top,:root body #careRail { background:var(--card); -webkit-backdrop-filter:none; backdrop-filter:none; }
 }
 
 </style>
@@ -3446,8 +3479,16 @@ function bedtimeDoneButtonHTML(id){
     (done?'撤销讲完标记':'标记为已讲完')+'">'+bedtimeDoneContentHTML(done)+'</button>';
 }
 function bedtimeDoneContentHTML(done){
-  return '<span class="story-done-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 10 3.2 3.2L15 6.5"/></svg></span>'+
-    '<span class="story-done-label">'+(done?'已讲完':'讲完了')+'</span><span class="story-done-hint" aria-hidden="true">'+(done?'撤销':'标记')+'</span>';
+  return '<svg class="story-done-check" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3.2 3.2L15 6.5"/></svg><span>讲完了</span>';
+}
+function bedtimePickerHTML(id,label,options,value){
+  const selected=options.find(option=>option[0]===value)||options[0];
+  return '<div class="story-filter-field"><span id="'+id+'Label">'+label+'</span><details class="story-picker" id="'+id+'">'+
+    '<summary aria-labelledby="'+id+'Label '+id+'Value"><span class="story-picker-value" id="'+id+'Value">'+esc(selected[1])+'</span>'+
+    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></summary>'+
+    '<div class="story-picker-menu" role="group" aria-label="'+label+'">'+options.map(([key,title])=>
+      '<button type="button" data-story-picker="'+id+'" data-value="'+esc(key)+'" aria-pressed="'+(key===value)+'"><span>'+esc(title)+
+      '</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3.2 3.2L15 6.5"/></svg></button>').join('')+'</div></details></div>';
 }
 function bedtimeUpdateDoneButtons(){
   const done=bedtimeDoneStories();
@@ -3540,20 +3581,18 @@ function bedtimeStoriesHTML(id){
   const reading=story?'<article class="story-reading"><div class="story-controls">'+
     '<button type="button" class="hub-control" data-story-list>‹ 故事列表</button>'+
     '<button type="button" class="hub-control strong" id="bedtimeRead" data-read-story="'+story.id+'">朗读故事</button>'+
-    '<button type="button" class="hub-control" data-stop-story>停止朗读</button>'+bedtimeDoneButtonHTML(story.id)+'</div>'+
+    '<button type="button" class="hub-control" data-stop-story>停止朗读</button></div>'+
     '<h2>'+esc(story.title)+'</h2><p class="story-book-credit">'+esc(bedtimeStoryCredit(story))+' · 约 '+bedtimeStoryMinutes(story)+' 分钟</p>'+
     '<div class="story-body">'+story.paragraphs.map(text=>'<p>'+esc(text)+'</p>').join('')+'</div>'+
-    '<nav class="story-controls story-neighbors" aria-label="同一本书的相邻故事">'+
-      bedtimeDoneButtonHTML(story.id)+
-      (position>0?'<button type="button" class="hub-control" data-story="'+siblings[position-1].id+'">‹ 上一篇</button>':'')+
-      (position<siblings.length-1?'<button type="button" class="hub-control" data-story="'+siblings[position+1].id+'">下一篇 ›</button>':'')+'</nav>'+
+    '<div class="story-ending-actions">'+bedtimeDoneButtonHTML(story.id)+
+    '<nav class="story-neighbors" aria-label="同一本书的相邻故事">'+
+      (position>0?'<button type="button" class="story-page-control" data-story="'+siblings[position-1].id+'" aria-label="上一篇" title="上一篇"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg><span>上一篇</span></button>':'')+
+      (position<siblings.length-1?'<button type="button" class="story-page-control" data-story="'+siblings[position+1].id+'" aria-label="下一篇" title="下一篇"><span>下一篇</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>':'')+'</nav></div>'+
     '<p class="story-book-credit">'+(story.source?'<a href="'+esc(story.source)+'" target="_blank" rel="noopener">查看原始故事来源 ›</a>':
       '选自《'+esc(story.bookTitle||'')+'》<br>'+esc(story.sourceEdition||'')+'<br>正文来自你提供的电子书，按原书段落保留。')+'</p></article>':
     '<p class="story-library-intro">共 '+BEDTIME.stories.length+' 篇，来自《小巴掌童话3》和《365夜故事》春夏秋冬四册。每天一篇，可以讲一年多。短篇也保留，按你今天想讲的时长来挑。</p>'+
-    '<div class="story-filters"><label>选一本书<select id="bedtimeStoryBook"><option value="">全部书籍</option>'+
-      (BEDTIME.books||[]).map(book=>'<option value="'+esc(book.id)+'" '+(bedtimeBookFilter===book.id?'selected':'')+'>'+esc(book.title)+'</option>').join('')+'</select></label>'+
-    '<label>讲多久<select id="bedtimeStoryDuration">'+[['','全部时长'],['five','5 分钟以内'],['around','4–6 分钟'],['short','3 分钟以内'],['long','6 分钟以上']].map(([value,title])=>
-      '<option value="'+value+'" '+(bedtimeDurationFilter===value?'selected':'')+'>'+title+'</option>').join('')+'</select></label>'+
+    '<div class="story-filters">'+bedtimePickerHTML('bedtimeStoryBook','选一本书',[['','全部书籍'],...(BEDTIME.books||[]).map(book=>[book.id,book.title])],bedtimeBookFilter)+
+    bedtimePickerHTML('bedtimeStoryDuration','讲多久',[['','全部时长'],['five','5 分钟以内'],['around','4–6 分钟'],['short','3 分钟以内'],['long','6 分钟以上']],bedtimeDurationFilter)+
     '<label class="story-search-label">找故事<input id="bedtimeStoryQuery" type="search" placeholder="搜索标题或作者" value="'+esc(bedtimeStoryQuery)+'"></label></div>'+
     '<div class="story-status-bar"><div class="story-status-filters" role="group" aria-label="讲完状态">'+[['','全部'],['unread','还没讲'],['done','已讲完']].map(([value,title])=>
       '<button type="button" data-story-status="'+value+'" aria-pressed="'+(bedtimeStoryStatusFilter===value)+'"><span>'+title+'</span><span class="story-filter-count">'+
@@ -3694,10 +3733,35 @@ document.addEventListener('change',event=>{
   else return;
   bedtimeUpdateStoryResults();
 });
+document.addEventListener('toggle',event=>{
+  const picker=event.target;
+  if(picker.matches?.('.story-picker[open]'))document.querySelectorAll('.story-picker[open]').forEach(other=>{if(other!==picker)other.open=false;});
+},true);
+document.addEventListener('keydown',event=>{
+  const picker=event.target.closest('.story-picker');
+  if(!picker)return;
+  if(event.key==='Escape'){picker.open=false;picker.querySelector('summary').focus();event.preventDefault();return;}
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+  picker.open=true;
+  const options=[...picker.querySelectorAll('[data-story-picker]')];
+  const index=options.indexOf(document.activeElement);
+  const next=event.key==='Home'?0:event.key==='End'?options.length-1:event.key==='ArrowDown'?(index+1)%options.length:(index<=0?options.length:index)-1;
+  options[next]?.focus();event.preventDefault();
+});
 document.addEventListener('click',event=>{
+  document.querySelectorAll('.story-picker[open]').forEach(picker=>{if(!picker.contains(event.target))picker.open=false;});
   const button=event.target.closest('button');
   if(!button)return;
   const data=button.dataset;
+  if(data.storyPicker){
+    const picker=$('#'+data.storyPicker);
+    if(data.storyPicker==='bedtimeStoryBook')bedtimeBookFilter=data.value;
+    else bedtimeDurationFilter=data.value;
+    picker.querySelector('.story-picker-value').textContent=button.querySelector('span').textContent;
+    picker.querySelectorAll('[data-story-picker]').forEach(option=>option.setAttribute('aria-pressed',String(option.dataset.value===data.value)));
+    picker.open=false;picker.querySelector('summary').focus({preventScroll:true});
+    bedtimeUpdateStoryResults();return;
+  }
   if(data.storyDone){bedtimeToggleStoryDone(data.storyDone);return;}
   if(data.storyStatus!==undefined){
     bedtimeStoryStatusFilter=data.storyStatus;
