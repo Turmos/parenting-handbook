@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>育儿手册 · 玻璃主题试色</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3f5;color:#443b48;font:15px/1.65 -apple-system,BlinkMacSystemFont,'Microsoft YaHei',sans-serif}
+main{max-width:1500px;margin:auto;padding:28px}h1{font-size:25px;line-height:1.3;margin:0 0 8px}p{margin:6px 0;color:#706672}a{color:#835c71;text-underline-offset:3px}.heading{display:flex;align-items:start;justify-content:space-between;gap:20px}.tag{background:#ece4e9;padding:5px 12px;border-radius:99px;font-size:12px;white-space:nowrap}
+nav{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 12px}button{font:inherit;cursor:pointer;color:inherit}nav button{background:#ffffff;border:1px solid #dbd2dd;border-radius:15px;padding:9px 14px;display:flex;gap:9px;align-items:center}nav button[aria-pressed=true]{background:var(--choice-surface);color:var(--choice-ink);border-color:var(--choice-accent);box-shadow:0 5px 14px #244b3924}button:focus-visible,a:focus-visible{outline:3px solid #39765b;outline-offset:3px}i{width:18px;height:18px;display:inline-block;border:1px solid #ffffff80;border-radius:50%;background:var(--swatch)}.details{min-height:60px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}.details strong{font-size:19px}.details code{color:#56695e;font-size:12px}
+.frames{display:grid;grid-template-columns:minmax(0,1fr) 354px;gap:22px;align-items:start}.frame-wrap{background:#e7dfe6;padding:8px;border-radius:26px;box-shadow:0 16px 40px -30px #24453490}.frame-wrap>p{margin:0 8px 6px;font-size:12px}iframe{display:block;width:100%;height:790px;border:0;border-radius:20px;background:#fff}.mobile{max-width:354px}.mobile iframe{height:790px}.footer{font-size:12px;margin-top:20px;border-top:1px solid #cfd9d1;padding-top:16px}.status{font-size:13px;color:#486752;margin-bottom:8px} @media(max-width:960px){main{padding:18px}.frames{grid-template-columns:1fr}.mobile{display:none}iframe{height:880px}.heading{display:block}.tag{display:inline-block;margin-top:10px}}
+</style></head><body><main>
+<div class="heading"><div><h1>五种配色，同一份温柔的玻璃质感</h1><p>以杏粉晨光的柔和层次为基准，比较柔白、薄荷与两套温暖夜色。</p></div><span class="tag">五套均可在正式页切换</span></div>
+<nav aria-label="候选主题" id="choices"></nav>
+<div class="details"><strong id="name"></strong><span id="description"></span><code id="colors"></code></div>
+<div class="status" id="status" role="status">正在载入真实页面…</div>
+<div class="frames"><div class="frame-wrap"><p>桌面 / 平板 · 可展开右上角外观菜单</p><iframe id="desktop" title="主题桌面预览" src="../index.html?theme-preview=desktop"></iframe></div><div class="frame-wrap mobile"><p>手机 · 同步配色</p><iframe id="mobile" title="主题手机预览" src="../index.html?theme-preview=mobile"></iframe></div></div>
+<div class="footer"><p>配色参考场景：<a href="https://huckleberrycare.com/" target="_blank" rel="noopener">Huckleberry</a>、<a href="https://napper.app/" target="_blank" rel="noopener">Napper</a> 的育儿与睡眠产品。页面配色为本项目设计。</p><p>预览与正式页共用主题样式。预览中切换颜色不保存到个人设置；正式页会记住你的选择。</p><p><a href="../index.html">打开正式页面</a></p></div>
+</main><script>
+const palettes=[
+{id:'oat',name:'云朵柔白',desc:'珍珠白、雾灰紫与一点浅玫瑰，轻盈柔白。',base:'#f6f5f8',surface:'#fefdfd',accent:'#71617e',ink:'#393541'},
+{id:'peach',name:'杏粉晨光',desc:'暖玫瑰与柔杏色，保留喜欢的晨光层次。',base:'#fae8e5',surface:'#fff8f5',accent:'#b4516b',ink:'#3e3533'},
+{id:'mint',name:'青芽薄荷',desc:'薄荷绿、柔奶绿与浅浅的梨色，像清晨的新芽。',base:'#e8f1eb',surface:'#f5fbf7',accent:'#39765b',ink:'#253e34'},
+{id:'night',name:'暖夜杏绒',desc:'炭黑底，暖杏光与豆沙粉相映，夜间也有柔和色温。',base:'#211e24',surface:'#352c33',accent:'#efbb9e',ink:'#f5e7df'},
+{id:'plum',name:'暮色莓紫',desc:'暮紫、玫瑰与柔杏光交叠，比单一灰紫更有层次。',base:'#292230',surface:'#674b7c',accent:'#f0b4c5',ink:'#f9e9e5'}
+];
+let current=palettes.find(p=>p.id===location.hash.slice(1))||palettes.find(p=>p.id==='peach');
+const frames=[...document.querySelectorAll('iframe')];
+function apply(frame){if(frame.dataset.ready)frame.contentWindow.previewHandbookTheme(current.id);}
+function choose(p){
+ current=p;history.replaceState(null,'','#'+p.id);
+ document.getElementById('name').textContent=p.name;
+ document.getElementById('description').textContent=p.desc;
+ document.getElementById('colors').textContent=[p.base,p.surface,p.accent].join(' / ');
+ document.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===p.id)));
+ frames.forEach(apply);
+}
+for(const p of palettes){
+ const b=document.createElement('button');b.type='button';b.dataset.choice=p.id;
+ b.style.cssText='--choice-surface:'+p.base+';--choice-ink:'+p.ink+';--choice-accent:'+p.accent;
+ b.innerHTML='<i style="--swatch:linear-gradient(135deg,'+p.surface+' 40%,'+p.accent+')"></i>'+p.name;
+ b.onclick=()=>choose(p);document.getElementById('choices').append(b);
+}
+for(const frame of frames)frame.addEventListener('load',()=>{
+ frame.dataset.ready='1';apply(frame);
+ new MutationObserver(()=>{
+   const theme=frame.contentDocument.documentElement.dataset.theme;
+   if(theme!==current.id){const match=palettes.find(p=>p.id===theme);if(match)choose(match);}
+ }).observe(frame.contentDocument.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ document.getElementById('status').textContent='已载入 · 可用上方选项或页面内外观菜单切换，电脑和手机同步变化';
+});
+window.addEventListener('hashchange',()=>{const p=palettes.find(p=>p.id===location.hash.slice(1));if(p)choose(p);});
+choose(current);
+</script></body></html>
