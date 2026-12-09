@@ -413,8 +413,22 @@ body { background-image:none; }
 .form-footer>.strong { min-width:110px; }
 .form-delete { min-height:44px; padding:8px; color:var(--danger); font-size:13px; }
 .form-footer>.form-delete { margin-right:auto; }
-.care-workspace .care-records.note-records>li { display:block; padding:16px; margin:10px 0; border:1px solid var(--line); border-radius:16px; background:color-mix(in srgb,var(--card) 75%,transparent); }
-.note-records li p { margin:8px 0; line-height:1.7; }
+.notes-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 16px; }
+.notes-toolbar>span { color:var(--ink2); font-size:13px; }
+.care-workspace .care-records.note-records { max-width:none; margin:0; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:color-mix(in srgb,var(--card) 86%,transparent); }
+.care-workspace .care-records.note-records>li { display:block; padding:0; margin:0; border:0; border-radius:0; background:transparent; }
+.care-workspace .care-records.note-records>li+li { border-top:1px solid var(--line); }
+.note-record>summary { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:60px; padding:14px 16px; list-style:none; cursor:pointer; }
+.note-record>summary::-webkit-details-marker { display:none; }
+.note-preview { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; }
+.note-record>summary svg { flex:none; width:16px; height:16px; fill:none; stroke:var(--ink2); stroke-width:1.5; transition:transform .15s; }
+.note-record[open]>summary svg { transform:rotate(90deg); }
+.note-record[open]>summary { color:var(--accent); }
+.note-detail { padding:0 16px 8px; }
+.note-detail .note-meta { margin:0 0 10px; color:var(--ink2); font-size:12px; }
+.note-detail .note-full-text { margin:0 0 14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.notes-empty { color:var(--ink2); font-size:14px; padding:24px 4px; line-height:1.7; }
+#careNotesForm { scroll-margin-top:calc(var(--handbook-top-height,65px) + 12px); }
 .care-actions.note-record-actions { display:flex; justify-content:flex-end; width:100%; margin:8px 0 0; padding-top:8px; border-top:1px solid var(--line); }
 .note-record-actions button { min-height:44px; padding:8px 12px; border-radius:10px; color:var(--accent); font-size:13px; }
 .note-record-actions .form-delete { color:var(--danger); }
@@ -2894,7 +2908,7 @@ function careFormValues(form){
 }
 function careCaptureToolDraft(){
   const form=$('#careToolBody form');
-  const draft=form?{form:form.getAttribute('id'),values:careFormValues(form)}:null;
+  const draft=form&&!form.hidden?{form:form.getAttribute('id'),values:careFormValues(form)}:null;
   if(draft)careToolDrafts.set(carePanel,draft);
   return draft;
 }
@@ -3226,12 +3240,33 @@ function careGrowthHTML(){
 }
 function careNotesHTML(){
   const options=Object.entries(careVisits).map(([id,visit])=>'<option value="'+id+'">'+esc(visit.name)+' · '+esc(visit.date||'日期未定')+'</option>').join('');
-  return '<form id="careNotesForm" class="care-form grouped-form"><div class="form-section-head care-full"><h2>记一条备忘</h2><p>保存医院交代、待问问题或自己的提醒。</p></div><input type="hidden" name="id"><label>类型<select name="kind"><option>医院通知</option><option>想问医生</option><option>手册收藏</option><option>其他备忘</option></select></label>'+
+  return '<div class="notes-toolbar"><button type="button" class="hub-control strong" data-care-note-add><span aria-hidden="true">＋</span>添加备忘</button><span>'+careNotes.length+' 条备忘</span></div>'+
+    '<form id="careNotesForm" class="care-form grouped-form" hidden><div class="form-section-head care-full"><h2 id="careNoteFormTitle">添加备忘</h2></div><input type="hidden" name="id"><label>类型<select name="kind"><option>医院通知</option><option>想问医生</option><option>手册收藏</option><option>其他备忘</option></select></label>'+
     '<label>关联预约<select name="visit"><option value="">暂不关联</option>'+options+'</select></label><label class="care-full">内容<textarea name="text" rows="3" maxlength="1000" required></textarea></label>'+
-    '<div class="form-footer care-full"><button class="hub-control strong">保存备忘</button></div></form><h2 class="care-section-title">已保存的备忘</h2><ul class="care-records note-records">'+careNotes.map(item=>'<li><div><b>'+esc(item.kind)+'</b>'+
-      (careVisits[item.visit]?'<small> · '+esc(careVisits[item.visit].name)+'</small>':'')+'<p>'+esc(item.text)+'</p>'+
+    '<div class="form-footer care-full"><button type="button" class="hub-control" data-care-note-cancel>取消</button><button class="hub-control strong">保存备忘</button></div></form>'+
+    (careNotes.length?'<ul class="care-records note-records" aria-label="已保存的备忘">'+careNotes.map(item=>'<li><details class="note-record" data-note-id="'+esc(item.id)+'"><summary><span class="note-preview">'+esc(item.text.replace(/\s+/g,' '))+'</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg></summary><div class="note-detail"><p class="note-meta">'+esc(item.kind)+
+      (careVisits[item.visit]?' · '+esc(careVisits[item.visit].name):'')+'</p><p class="note-full-text">'+esc(item.text)+'</p>'+
       (SEC[item.section]?'<a href="#/s/'+item.section+'">打开收藏的条目 ›</a>':'')+
-      '</div><div class="care-actions note-record-actions"><button type="button" data-care-note-edit="'+item.id+'">编辑</button><button type="button" class="form-delete" data-care-note-delete="'+item.id+'">删除</button></div></li>').join('')+'</ul>';
+      '<div class="care-actions note-record-actions"><button type="button" data-care-note-edit="'+esc(item.id)+'">编辑</button><button type="button" class="form-delete" data-care-note-delete="'+esc(item.id)+'">删除</button></div></div></details></li>').join('')+'</ul>':'<p class="notes-empty">还没有备忘，点上方“添加备忘”记一条。</p>');
+}
+function careOpenNote(id=''){
+  const form=$('#careNotesForm');
+  if(!form)return;
+  const item=id?careNotes.find(row=>row.id===id):null;
+  if(id&&!item)return;
+  if(!form.hidden&&careValue(form,'id')===id){form.elements.text.focus();return;}
+  form.reset();
+  form.elements.id.value='';
+  if(item)careRestoreForm(form,item);
+  else{
+    const draft=careToolDrafts.get('notes');
+    if(draft?.form==='careNotesForm'&&!draft.values.id)careRestoreForm(form,draft.values);
+  }
+  $('#careNoteFormTitle').textContent=item?'编辑备忘':'添加备忘';
+  form.hidden=false;
+  $('#careToolStatus').textContent='';
+  form.scrollIntoView({block:'start'});
+  form.elements.text.focus({preventScroll:true});
 }
 const CARE_TRIP_ITEMS=['身份证 / 就诊凭证','母子健康手册或病历','预约单和既往检查报告'];
 let careOutingId='';
@@ -3501,11 +3536,16 @@ document.addEventListener('click',event=>{
     const growth=hubRead('growth',[]).filter(item=>item.id!==careValue($('#careGrowthForm'),'id'));
     if(!hubWrite('growth',growth)){careFormError('删除失败，请重试。');return;}
     careGrowth=growth;careShowTool('growth');
+  }else if(data.careNoteAdd!==undefined){
+    careOpenNote();
+  }else if(data.careNoteCancel!==undefined){
+    careToolDrafts.delete('notes');
+    $('#careNotesForm').reset();
+    $('#careNotesForm').hidden=true;
+    $('#careToolStatus').textContent='';
+    $('[data-care-note-add]').focus();
   }else if(data.careNoteEdit){
-    const item=careNotes.find(row=>row.id===data.careNoteEdit);
-    const form=$('#careNotesForm');
-    for(const key of ['id','kind','visit','text'])form.elements[key].value=item[key]||'';
-    form.elements.text.focus();
+    careOpenNote(data.careNoteEdit);
   }else if(data.careNoteDelete){
     if(!confirm('删除这条备忘？'))return;
     const notes=hubRead('notes',[]).filter(item=>item.id!==data.careNoteDelete);
